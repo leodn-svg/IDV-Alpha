@@ -142,7 +142,9 @@ struct IDCutoutBorder: View {
                     .strokeBorder(Color.idvCaptureGreen, lineWidth: 3.5)
                     .frame(width: w, height: h)
                     .scaleEffect(rippleScale)
-                    .opacity(rippleOpacity)
+                    // isGreen guard ensures the ripple is invisible even if the
+                    // repeatForever animation is still running internally
+                    .opacity(isGreen ? rippleOpacity : 0)
 
                 // Fixed border — colour transitions white → green, never moves
                 RoundedRectangle(cornerRadius: cutoutCornerRadius)
@@ -276,13 +278,18 @@ struct IDCaptureView: View {
 
                     VStack(spacing: 0) {
                         Spacer().frame(height: pillTopY)
-                        Text("Hold still\(String(repeating: ".", count: holdStillDots))")
-                            .font(.system(size: 24, weight: .medium))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 32)
-                            .padding(.vertical, 16)
-                            .background(Color.black.opacity(0.8))
-                            .clipShape(Capsule())
+                        ZStack {
+                            // Invisible sizer — always the width of the longest state
+                            Text("Hold still...")
+                                .opacity(0)
+                            Text("Hold still\(String(repeating: ".", count: holdStillDots))")
+                        }
+                        .font(.system(size: 24, weight: .medium))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 32)
+                        .padding(.vertical, 16)
+                        .background(Color.black.opacity(0.8))
+                        .clipShape(Capsule())
                             .frame(maxWidth: .infinity)
                         Spacer()
                     }
