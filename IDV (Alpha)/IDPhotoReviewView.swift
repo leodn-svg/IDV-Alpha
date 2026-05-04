@@ -3,7 +3,10 @@ import UIKit
 
 struct IDPhotoReviewView: View {
     let image: UIImage?
+    let side: IDSide
     let onRetake: () -> Void
+
+    @State private var navigateToBackCapture = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,6 +37,9 @@ struct IDPhotoReviewView: View {
         .background(Color.white)
         .navigationBarHidden(true)
         .ignoresSafeArea(edges: .bottom)
+        .fullScreenCover(isPresented: $navigateToBackCapture) {
+            IDCaptureView(side: .back)
+        }
     }
 
     // MARK: Top Navigation
@@ -106,7 +112,12 @@ struct IDPhotoReviewView: View {
 
     private var buttonGroup: some View {
         VStack(spacing: 16) {
-            Button(action: {}) {
+            Button(action: {
+                if side == .front {
+                    navigateToBackCapture = true
+                }
+                // .back side: placeholder for next step
+            }) {
                 Text("Yes, the photo is clear")
                     .font(.idvSemiBold(14))
                     .frame(maxWidth: .infinity)
@@ -135,6 +146,10 @@ struct IDPhotoReviewView: View {
 
 // MARK: - Preview
 
-#Preview("ID Photo Review") {
-    IDPhotoReviewView(image: nil, onRetake: {})
+#Preview("ID Photo Review – Front") {
+    IDPhotoReviewView(image: nil, side: .front, onRetake: {})
+}
+
+#Preview("ID Photo Review – Back") {
+    IDPhotoReviewView(image: nil, side: .back, onRetake: {})
 }

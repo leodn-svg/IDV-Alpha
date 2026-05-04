@@ -175,9 +175,23 @@ private func cutoutSize(screenWidth: CGFloat) -> (CGFloat, CGFloat) {
     return (width, height)
 }
 
+// MARK: - Side
+
+enum IDSide: Equatable {
+    case front, back
+
+    var bottomSheetText: String {
+        switch self {
+        case .front: return "Place the front of your ID in the box and tap 'I'm ready' to begin"
+        case .back:  return "Now place the back of your ID in the box and tap 'I'm ready' to begin"
+        }
+    }
+}
+
 // MARK: - ID Capture View
 
 struct IDCaptureView: View {
+    var side: IDSide = .front
     @Environment(\.dismiss) private var dismiss
     @StateObject private var camera = CameraSessionManager()
 
@@ -312,7 +326,7 @@ struct IDCaptureView: View {
             }
         }
         .fullScreenCover(isPresented: $showReview) {
-            IDPhotoReviewView(image: camera.capturedImage, onRetake: resetForRetake)
+            IDPhotoReviewView(image: camera.capturedImage, side: side, onRetake: resetForRetake)
         }
     }
 
@@ -351,7 +365,7 @@ struct IDCaptureView: View {
     private var bottomSheet: some View {
         VStack(spacing: 0) {
             VStack(spacing: 32) {
-                Text("Place the front of your ID in the box and tap 'I'm ready' to begin")
+                Text(side.bottomSheetText)
                     .font(.idvSemiBold(20))
                     .foregroundColor(Color.idvTextPrimary)
                     .multilineTextAlignment(.center)
@@ -401,7 +415,7 @@ struct IDCaptureView: View {
                 }
 
                 // Subtitle
-                Text("Once your ID is in the box, we'll take the photo automatically. To ensure your ID is clearer enough, make sure:")
+                Text("Once your ID is in the box, we'll take the photo automatically. To ensure it's clear enough, make sure:")
                     .font(.idvRegular(14))
                     .foregroundColor(Color.idvTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
