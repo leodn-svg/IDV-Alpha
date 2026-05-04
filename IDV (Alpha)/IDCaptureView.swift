@@ -154,13 +154,23 @@ struct IDCutoutBorder: View {
         }
         .ignoresSafeArea()
         .onChange(of: isGreen) { _, green in
-            guard green else { return }
-            // Reset to starting position first, then kick off the repeating ripple
-            rippleScale   = 1.0
-            rippleOpacity = 0.55
-            DispatchQueue.main.async {
-                withAnimation(.easeOut(duration: 1.1).repeatForever(autoreverses: false)) {
-                    rippleScale   = 1.07
+            if green {
+                // Start from the border edge and grow outward very slightly so
+                // the ripple never visually detaches from the green line
+                rippleScale   = 1.0
+                rippleOpacity = 0.6
+                DispatchQueue.main.async {
+                    withAnimation(.easeOut(duration: 1.3).repeatForever(autoreverses: false)) {
+                        rippleScale   = 1.03
+                        rippleOpacity = 0.0
+                    }
+                }
+            } else {
+                // Kill the animation immediately so retake shows no pulse
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) {
+                    rippleScale   = 1.0
                     rippleOpacity = 0.0
                 }
             }
