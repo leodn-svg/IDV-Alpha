@@ -92,13 +92,10 @@ struct TimeBadge: View {
 
 struct PersonIllustration: View {
     var body: some View {
-        ZStack {
-            Circle().fill(Color.idvInfoBg)
-            Image(systemName: "person.fill")
-                .font(.system(size: 22, weight: .regular))
-                .foregroundColor(Color.idvBlue)
-        }
-        .frame(width: 48, height: 48)
+        Image("person-illustration")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 48, height: 48)
     }
 }
 
