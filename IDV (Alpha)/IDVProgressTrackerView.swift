@@ -166,7 +166,7 @@ struct IDVProgressTrackerView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     headerSection
                     progressSteps
-                        .padding(.horizontal, 16)
+                        .screenPadding()
                 }
             }
             continueButton
@@ -191,7 +191,7 @@ struct IDVProgressTrackerView: View {
                 navIconButton(systemName: "phone")
             }
         }
-        .padding(.horizontal, 7)
+        .padding(.horizontal, 12)
         .frame(height: 56)
     }
 
@@ -221,7 +221,7 @@ struct IDVProgressTrackerView: View {
                 .lineSpacing(4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
+        .screenPadding()
         .padding(.top, 16)
         .padding(.bottom, 24)
     }
@@ -285,7 +285,7 @@ struct IDVProgressTrackerView: View {
                     .frame(height: 48)
             }
             .buttonStyle(CTAButtonStyle())
-            .padding(.horizontal, 16)
+            .screenPadding()
             .padding(.top, 16)
 
             Color.clear.frame(height: 34)

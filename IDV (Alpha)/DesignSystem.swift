@@ -72,6 +72,10 @@ extension Font {
 // MARK: - Spacing
 
 enum Spacing {
+    /// Horizontal margin from screen edge to content. Single source of truth.
+    /// Change this value to update margins across the entire app.
+    static let screenMargin: CGFloat = 20
+
     static let xs:  CGFloat = 4
     static let s:   CGFloat = 8
     static let m:   CGFloat = 16
@@ -86,4 +90,15 @@ enum Radius {
     static let card:    CGFloat = 16
     static let button:  CGFloat = 24   // full capsule via .clipShape(Capsule())
     static let avatar:  CGFloat = 100  // full circle
+}
+
+// MARK: - View modifier — apply standard screen-edge horizontal padding
+
+extension View {
+    /// Adds the standard horizontal screen margin (`Spacing.screenMargin`).
+    /// Use this everywhere instead of literal padding values to keep margins
+    /// consistent across the app.
+    func screenPadding() -> some View {
+        self.padding(.horizontal, Spacing.screenMargin)
+    }
 }

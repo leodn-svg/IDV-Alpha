@@ -21,8 +21,10 @@ struct IDOptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 16) {
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: .regular))
+                Image(icon)
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
                     .foregroundColor(Color.idvBlue)
                     .frame(width: 24, height: 24)
                 Text(label)
@@ -59,7 +61,7 @@ struct IDSelectView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     headerSection
                     optionsList
-                        .padding(.horizontal, 16)
+                        .screenPadding()
                 }
             }
             Spacer()
@@ -114,7 +116,7 @@ struct IDSelectView: View {
                 .lineSpacing(3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
+        .screenPadding()
         .padding(.top, 16)
     }
 
@@ -122,9 +124,9 @@ struct IDSelectView: View {
 
     private var optionsList: some View {
         VStack(spacing: 0) {
-            IDOptionRow(icon: "person.text.rectangle", label: "Passport")
-            IDOptionRow(icon: "creditcard", label: "UK driving license", showTopDivider: true, action: { navigateToDrivingLicense = true })
-            IDOptionRow(icon: "creditcard", label: "EU national ID",     showTopDivider: true)
+            IDOptionRow(icon: "icon-passport",        label: "Passport")
+            IDOptionRow(icon: "icon-driving-license", label: "UK driving license", showTopDivider: true, action: { navigateToDrivingLicense = true })
+            IDOptionRow(icon: "icon-driving-license", label: "EU national ID",     showTopDivider: true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
