@@ -7,36 +7,46 @@ struct IDPhotoReviewView: View {
     let onRetake: () -> Void
 
     @State private var navigateToBackCapture = false
+    @State private var navigateToSelfie      = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            topNavigation
+        ZStack {
+            // Main review content
+            VStack(spacing: 0) {
+                topNavigation
 
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Is your ID photo clear and readable?")
-                        .font(.idvSemiBold(20))
-                        .foregroundColor(Color.idvTextPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 16)
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("Is your ID photo clear and readable?")
+                            .font(.idvSemiBold(20))
+                            .foregroundColor(Color.idvTextPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 16)
 
-                    photoCard
-                        .padding(.horizontal, 16)
-                        .padding(.top, 16)
+                        photoCard
+                            .padding(.top, 16)
 
-                    successNotification
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 16)
+                        successNotification
+
+                        Spacer().frame(height: 0)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .screenPadding()
+                    .padding(.bottom, 16)
                 }
-            }
 
-            Spacer(minLength: 0)
-            buttonGroup
+                Spacer(minLength: 0)
+                buttonGroup
+            }
+            .background(Color.white)
+            .navigationBarHidden(true)
+            .ignoresSafeArea(edges: .bottom)
+
+            // SelfieReadyView slides in from the right like a navigation push
+            SelfieReadyView(onDismiss: { navigateToSelfie = false })
+                .offset(x: navigateToSelfie ? 0 : (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 430)
+                .animation(.easeInOut(duration: 0.32), value: navigateToSelfie)
         }
-        .background(Color.white)
-        .navigationBarHidden(true)
-        .ignoresSafeArea(edges: .bottom)
         .fullScreenCover(isPresented: $navigateToBackCapture) {
             IDCaptureView(side: .back)
         }
@@ -52,7 +62,7 @@ struct IDPhotoReviewView: View {
                     .font(.idvSemiBold(14))
                     .foregroundColor(Color.idvBlue)
             }
-            .padding(.trailing, 16)
+            .padding(.trailing, 20)
         }
         .frame(height: 56)
     }
@@ -60,23 +70,21 @@ struct IDPhotoReviewView: View {
     // MARK: Photo Card
 
     private var photoCard: some View {
-        Group {
+        ZStack {
             if let img = image {
                 Image(uiImage: img)
                     .resizable()
                     .scaledToFill()
             } else {
-                ZStack {
-                    Color.idvInactive.opacity(0.25)
-                    VStack(spacing: 8) {
-                        Image(systemName: "creditcard.fill")
-                            .font(.system(size: 40))
-                            .foregroundColor(Color.idvInactive)
-                        Text("Photo preview\n(real device only)")
-                            .font(.idvRegular(12))
-                            .foregroundColor(Color.idvTextSecondary)
-                            .multilineTextAlignment(.center)
-                    }
+                Color.idvInactive.opacity(0.25)
+                VStack(spacing: 8) {
+                    Image(systemName: "creditcard.fill")
+                        .font(.system(size: 40))
+                        .foregroundColor(Color.idvInactive)
+                    Text("Photo preview\n(real device only)")
+                        .font(.idvRegular(12))
+                        .foregroundColor(Color.idvTextSecondary)
+                        .multilineTextAlignment(.center)
                 }
             }
         }
@@ -113,10 +121,10 @@ struct IDPhotoReviewView: View {
     private var buttonGroup: some View {
         VStack(spacing: 16) {
             Button(action: {
-                if side == .front {
-                    navigateToBackCapture = true
+                switch side {
+                case .front: navigateToBackCapture = true
+                case .back:  navigateToSelfie      = true
                 }
-                // .back side: placeholder for next step
             }) {
                 Text("Yes, the photo is clear")
                     .font(.idvSemiBold(14))
@@ -137,7 +145,7 @@ struct IDPhotoReviewView: View {
                     )
             }
         }
-        .padding(.horizontal, 16)
+        .screenPadding()
         .padding(.top, 16)
         .padding(.bottom, 34)
         .background(Color.white)

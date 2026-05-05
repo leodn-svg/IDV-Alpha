@@ -30,6 +30,8 @@ final class CameraSessionManager: NSObject, ObservableObject {
     @Published var permissionDenied = false
     @Published var capturedImage: UIImage?
 
+    var cameraPosition: AVCaptureDevice.Position = .back
+
     private let sessionQueue    = DispatchQueue(label: "idv.camera.session")
     private let photoOutput     = AVCapturePhotoOutput()
     private var pendingCropRect:   CGRect?
@@ -56,7 +58,7 @@ final class CameraSessionManager: NSObject, ObservableObject {
         session.beginConfiguration()
         session.sessionPreset = .photo
 
-        if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+        if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: cameraPosition),
            let input = try? AVCaptureDeviceInput(device: device),
            session.canAddInput(input) {
             session.addInput(input)
@@ -278,11 +280,13 @@ struct IDCaptureView: View {
 
                     VStack(spacing: 0) {
                         Spacer().frame(height: pillTopY)
-                        ZStack {
-                            // Invisible sizer — always the width of the longest state
-                            Text("Hold still...")
-                                .opacity(0)
-                            Text("Hold still\(String(repeating: ".", count: holdStillDots))")
+                        HStack(spacing: 0) {
+                            Text("Hold still")
+                            // Fixed-width slot for dots — sized to "..." so "Hold still" never moves
+                            ZStack(alignment: .leading) {
+                                Text("...").opacity(0)
+                                Text(String(repeating: ".", count: holdStillDots))
+                            }
                         }
                         .font(.system(size: 24, weight: .medium))
                         .foregroundColor(.white)
@@ -387,7 +391,7 @@ struct IDCaptureView: View {
                     .foregroundColor(Color.idvTextPrimary)
                     .multilineTextAlignment(.center)
                     .lineSpacing(4)
-                    .padding(.horizontal, 16)
+                    .screenPadding()
                     .padding(.top, 24)
 
                 Button(action: { startCaptureSequence() }) {
@@ -397,7 +401,7 @@ struct IDCaptureView: View {
                         .frame(height: 48)
                 }
                 .buttonStyle(CTAButtonStyle())
-                .padding(.horizontal, 16)
+                .screenPadding()
                 .padding(.bottom, 16)
             }
             // Home indicator safe area
@@ -444,7 +448,7 @@ struct IDCaptureView: View {
                     helpTipRow("All your details are visible")
                 }
             }
-            .padding(.horizontal, 16)
+            .screenPadding()
             .padding(.top, 24)
             .padding(.bottom, 16)
 

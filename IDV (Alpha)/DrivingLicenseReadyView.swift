@@ -9,8 +9,10 @@ struct InfoRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .regular))
+            Image(icon)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
                 .foregroundColor(Color.idvBlue)
                 .frame(width: 24, height: 24)
             Text(label)
@@ -43,7 +45,7 @@ struct DrivingLicenseReadyView: View {
                     illustration
                     headerSection
                     infoList
-                        .padding(.horizontal, 16)
+                        .screenPadding()
                 }
                 .padding(.bottom, 24)
             }
@@ -70,7 +72,7 @@ struct DrivingLicenseReadyView: View {
                 navIconButton(systemName: "phone")
             }
         }
-        .padding(.horizontal, 7)
+        .padding(.horizontal, 12)
         .frame(height: 56)
     }
 
@@ -110,16 +112,16 @@ struct DrivingLicenseReadyView: View {
                 .foregroundColor(Color.idvTextSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
+        .screenPadding()
     }
 
     // MARK: Info List
 
     private var infoList: some View {
         VStack(spacing: 0) {
-            InfoRow(icon: "square.stack",  label: "Your document against a dark surface where there's no glare")
-            InfoRow(icon: "viewfinder",    label: "The ID document is in focus",    showTopDivider: true)
-            InfoRow(icon: "creditcard",    label: "All your details are visible",   showTopDivider: true)
+            InfoRow(icon: "icon-dark-surface", label: "Your document against a dark surface where there's no glare")
+            InfoRow(icon: "icon-focus",        label: "The ID document is in focus",    showTopDivider: true)
+            InfoRow(icon: "icon-id-card",      label: "All your details are visible",   showTopDivider: true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
@@ -139,7 +141,7 @@ struct DrivingLicenseReadyView: View {
                     .frame(height: 48)
             }
             .buttonStyle(CTAButtonStyle())
-            .padding(.horizontal, 16)
+            .screenPadding()
             .padding(.top, 16)
 
             Color.clear.frame(height: 34)
