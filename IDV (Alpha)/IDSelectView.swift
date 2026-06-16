@@ -21,8 +21,7 @@ struct IDOptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 16) {
-                Image(icon)
-                    .renderingMode(.template)
+                Image(systemName: icon)
                     .resizable()
                     .scaledToFit()
                     .foregroundColor(Color.idvBlue)
@@ -76,29 +75,7 @@ struct IDSelectView: View {
     // MARK: Navigation Bar
 
     private var topNavigation: some View {
-        HStack {
-            Button(action: { dismiss() }) {
-                navIconButton(systemName: "arrow.left")
-            }
-            Spacer()
-            Button(action: {}) {
-                navIconButton(systemName: "phone")
-            }
-        }
-        .padding(.horizontal, 7)
-        .frame(height: 56)
-    }
-
-    private func navIconButton(systemName: String) -> some View {
-        ZStack {
-            Circle()
-                .fill(Color.white)
-                .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 1)
-            Image(systemName: systemName)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(Color.idvTextPrimary)
-        }
-        .frame(width: 42, height: 42)
+        IDVTopNavigation(onBack: { dismiss() })
     }
 
     // MARK: Header
@@ -124,9 +101,9 @@ struct IDSelectView: View {
 
     private var optionsList: some View {
         VStack(spacing: 0) {
-            IDOptionRow(icon: "icon-passport",        label: "Passport")
-            IDOptionRow(icon: "icon-driving-license", label: "UK driving license", showTopDivider: true, action: { navigateToDrivingLicense = true })
-            IDOptionRow(icon: "icon-driving-license", label: "EU national ID",     showTopDivider: true)
+            IDOptionRow(icon: "checkmark.seal.text.page", label: "Passport")
+            IDOptionRow(icon: "person.text.rectangle", label: "UK driving license", showTopDivider: true, action: { navigateToDrivingLicense = true })
+            IDOptionRow(icon: "person.text.rectangle", label: "EU national ID",     showTopDivider: true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(

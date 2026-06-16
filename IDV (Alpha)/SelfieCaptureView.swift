@@ -55,11 +55,12 @@ struct SelfieOvalBorder: View {
                     .scaleEffect(x: rippleScaleX, y: rippleScaleY)
                     .opacity(rippleOpacity)
 
-                // Fixed border
+                // Fixed border — grows thicker when green
                 Ellipse()
-                    .strokeBorder(isGreen ? Color.idvCaptureGreen : Color.white, lineWidth: 3.5)
+                    .strokeBorder(isGreen ? Color.idvCaptureGreen : Color.white,
+                                  lineWidth: isGreen ? 6 : 3.5)
                     .frame(width: ovalW, height: ovalH)
-                    .animation(.easeInOut(duration: 0.4), value: isGreen)
+                    .animation(.easeInOut(duration: 0.5), value: isGreen)
             }
             .position(x: rect.midX, y: rect.midY)
         }
@@ -95,11 +96,13 @@ struct SelfieCaptureView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var camera = CameraSessionManager()
 
-    @State private var sheetVisible  = false
-    @State private var showHelp      = false
-    @State private var cutoutGreen   = false
-    @State private var showHoldStill = false
-    @State private var holdStillDots = 1
+    @State private var sheetVisible    = false
+    @State private var showHelp        = false
+    @State private var cutoutGreen     = false
+    @State private var showCenteredPill = false   // "Keep your face centered"
+    @State private var showHoldStill   = false    // "Hold still..."
+    @State private var holdStillDots   = 1
+    @State private var showReview      = false
 
     private let sheetSpring: Animation = .spring(response: 0.45, dampingFraction: 0.82)
     private func closeHelp() { withAnimation(sheetSpring) { showHelp = false } }
@@ -115,30 +118,6 @@ struct SelfieCaptureView: View {
 
             // Oval border
             SelfieOvalBorder(isGreen: cutoutGreen)
-
-            // Hold still pill
-            if showHoldStill {
-                GeometryReader { geo in
-                    let pillTopY: CGFloat = 196 + 360 + 40  // 40 pt below oval bottom
-                    VStack(spacing: 0) {
-                        Spacer().frame(height: pillTopY)
-                        ZStack {
-                            Text("Hold still...").opacity(0)
-                            Text("Hold still\(String(repeating: ".", count: holdStillDots))")
-                        }
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 28)
-                        .padding(.vertical, 14)
-                        .background(Color.black.opacity(0.8))
-                        .clipShape(Capsule())
-                        .frame(maxWidth: .infinity)
-                        Spacer()
-                    }
-                }
-                .ignoresSafeArea()
-                .transition(.opacity)
-            }
 
             // Bottom sheet
             bottomSheet
@@ -162,6 +141,39 @@ struct SelfieCaptureView: View {
                 .animation(sheetSpring, value: showHelp)
         }
         .overlay(alignment: .top) { topNavigation }
+        // Pills overlay — both at y=138, crossfade between them
+        .overlay(alignment: .top) {
+            ZStack {
+                // "Keep your face centered" — full-width pill
+                Text("Keep your face centered")
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundColor(.white)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 16)
+                    .background(Color.black.opacity(0.8))
+                    .clipShape(Capsule())
+                    .padding(.horizontal, 16)
+                    .opacity(showCenteredPill ? 1 : 0)
+
+                // "Hold still..." — compact animated pill
+                ZStack {
+                    Text("Hold still...").opacity(0)
+                    Text("Hold still\(String(repeating: ".", count: holdStillDots))")
+                }
+                .font(.system(size: 22, weight: .medium))
+                .foregroundColor(.white)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 14)
+                .background(Color.black.opacity(0.8))
+                .clipShape(Capsule())
+                .opacity(showHoldStill ? 1 : 0)
+            }
+            .animation(.easeInOut(duration: 0.35), value: showCenteredPill)
+            .animation(.easeInOut(duration: 0.35), value: showHoldStill)
+            .padding(.top, 138)
+        }
         .ignoresSafeArea()
         .navigationBarHidden(true)
         .onAppear {
@@ -180,21 +192,38 @@ struct SelfieCaptureView: View {
                 }
             }
         }
+        .fullScreenCover(isPresented: $showReview) {
+            ReviewingPhotosView()
+        }
     }
 
     // MARK: Capture Sequence
 
     private func startCaptureSequence() {
+        // Sheet slides down
         withAnimation(sheetSpring) { sheetVisible = false }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
-            withAnimation(.easeIn(duration: 0.25)) { showHoldStill = true }
+
+        // "Keep your face centered" pill appears
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            withAnimation(.easeIn(duration: 0.3)) { showCenteredPill = true }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.55) {
+
+        // Crossfade to "Hold still..."  after ~1.5 s
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.1) {
+            withAnimation { showCenteredPill = false }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                showHoldStill = true
+            }
+        }
+
+        // Oval turns green after ~2.5 s of "Hold still"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.8) {
             cutoutGreen = true
         }
-        // Selfie capture — placeholder navigation for now
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.4) {
-            dismiss()
+
+        // Navigate to reviewing screen
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.8) {
+            showReview = true
         }
     }
 
@@ -206,23 +235,10 @@ struct SelfieCaptureView: View {
     }
 
     private var topNavigation: some View {
-        HStack {
-            Button(action: { dismiss() }) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundColor(.white)
-                    .frame(width: 44, height: 44)
-            }
-            .padding(.leading, 8)
-            Spacer()
-            Button(action: { withAnimation(sheetSpring) { showHelp = true } }) {
-                Text("Help")
-                    .font(.idvSemiBold(14))
-                    .foregroundColor(.white)
-            }
-            .padding(.trailing, 16)
-        }
-        .frame(height: 56)
+        IDVTopNavigation(
+            variant: .camera(onHelp: { withAnimation(sheetSpring) { showHelp = true } }),
+            onBack: { dismiss() }
+        )
         .padding(.top, statusBarHeight)
     }
 

@@ -18,11 +18,23 @@ enum StepState { case complete, active, inactive }
 
 struct StepIndicator: View {
     let state: StepState
+    @State private var pulse = false
 
     var body: some View {
         ZStack {
+            if state == .active {
+                Circle()
+                    .fill(Color.idvInfoBg)
+                    .frame(width: 24, height: 24)
+                    .scaleEffect(pulse ? 2.2 : 1.0)
+                    .opacity(pulse ? 0 : 0.8)
+                    .animation(
+                        .easeOut(duration: 1.4).repeatForever(autoreverses: false),
+                        value: pulse
+                    )
+            }
             Circle()
-                .fill(state == .complete ? Color.idvBlue : Color.clear)
+                .fill(state == .complete ? Color.idvBlue : Color.white)
             Circle()
                 .strokeBorder(
                     state == .inactive ? Color.idvInactive : Color.idvBlue,
@@ -35,6 +47,7 @@ struct StepIndicator: View {
             }
         }
         .frame(width: 24, height: 24)
+        .onAppear { if state == .active { pulse = true } }
     }
 }
 
@@ -88,43 +101,24 @@ struct TimeBadge: View {
     }
 }
 
-// MARK: - Person Illustration
-
-struct PersonIllustration: View {
-    var body: some View {
-        Image("person-illustration")
-            .resizable()
-            .scaledToFit()
-            .frame(width: 48, height: 48)
-    }
-}
-
 // MARK: - Active Step Card
 
 struct ActiveStepCard: View {
     var body: some View {
-        HStack(alignment: .center, spacing: 0) {
-            VStack(alignment: .leading, spacing: 8) {
-                TimeBadge(text: "5 minutes")
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Confirm your identity")
-                        .font(.idvSemiBold(14))
-                        .foregroundColor(Color.idvTextPrimary)
-                    Text("We'll ask for a photo of your physical ID and a selfie")
-                        .font(.idvRegular(12))
-                        .foregroundColor(Color.idvTextSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: 8) {
+            TimeBadge(text: "5 minutes")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Confirm your identity")
+                    .font(.idvSemiBold(14))
+                    .foregroundColor(Color.idvTextPrimary)
+                Text("We'll ask for a photo of your physical ID and a selfie")
+                    .font(.idvRegular(12))
+                    .foregroundColor(Color.idvTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.leading, 16)
-            .padding(.vertical, 16)
-            .padding(.trailing, 8)
-
-            Spacer(minLength: 0)
-
-            PersonIllustration()
-                .padding(.trailing, 16)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
         .background(Color.white)
         .overlay(
             RoundedRectangle(cornerRadius: 16)
@@ -182,29 +176,7 @@ struct IDVProgressTrackerView: View {
     // MARK: Navigation Bar
 
     private var topNavigation: some View {
-        HStack {
-            Button(action: { dismiss() }) {
-                navIconButton(systemName: "arrow.left")
-            }
-            Spacer()
-            Button(action: {}) {
-                navIconButton(systemName: "phone")
-            }
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 56)
-    }
-
-    private func navIconButton(systemName: String) -> some View {
-        ZStack {
-            Circle()
-                .fill(Color.white)
-                .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 1)
-            Image(systemName: systemName)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(Color.idvTextPrimary)
-        }
-        .frame(width: 42, height: 42)
+        IDVTopNavigation(onBack: { dismiss() })
     }
 
     // MARK: Header

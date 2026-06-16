@@ -359,25 +359,10 @@ struct IDCaptureView: View {
     }
 
     private var topNavigation: some View {
-        HStack {
-            Button(action: { dismiss() }) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundColor(.white)
-                    .frame(width: 44, height: 44)
-            }
-            .padding(.leading, 8)
-
-            Spacer()
-
-            Button(action: { withAnimation(sheetSpring) { showHelp = true } }) {
-                Text("Help")
-                    .font(.idvSemiBold(14))
-                    .foregroundColor(.white)
-            }
-            .padding(.trailing, 16)
-        }
-        .frame(height: 56)
+        IDVTopNavigation(
+            variant: .camera(onHelp: { withAnimation(sheetSpring) { showHelp = true } }),
+            onBack: { dismiss() }
+        )
         .padding(.top, statusBarHeight)
     }
 

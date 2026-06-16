@@ -9,10 +9,11 @@ struct InfoRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            Image(icon)
-                .renderingMode(.template)
+            Image(systemName: icon)
+                .symbolRenderingMode(.monochrome)
                 .resizable()
                 .scaledToFit()
+                .symbolVariant(.none)
                 .foregroundColor(Color.idvBlue)
                 .frame(width: 24, height: 24)
             Text(label)
@@ -63,29 +64,7 @@ struct DrivingLicenseReadyView: View {
     // MARK: Navigation Bar
 
     private var topNavigation: some View {
-        HStack {
-            Button(action: { dismiss() }) {
-                navIconButton(systemName: "arrow.left")
-            }
-            Spacer()
-            Button(action: {}) {
-                navIconButton(systemName: "phone")
-            }
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 56)
-    }
-
-    private func navIconButton(systemName: String) -> some View {
-        ZStack {
-            Circle()
-                .fill(Color.white)
-                .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 1)
-            Image(systemName: systemName)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(Color.idvTextPrimary)
-        }
-        .frame(width: 42, height: 42)
+        IDVTopNavigation(onBack: { dismiss() })
     }
 
     // MARK: Illustration
@@ -119,9 +98,10 @@ struct DrivingLicenseReadyView: View {
 
     private var infoList: some View {
         VStack(spacing: 0) {
-            InfoRow(icon: "icon-dark-surface", label: "Your document against a dark surface where there's no glare")
-            InfoRow(icon: "icon-focus",        label: "The ID document is in focus",    showTopDivider: true)
-            InfoRow(icon: "icon-id-card",      label: "All your details are visible",   showTopDivider: true)
+            InfoRow(icon: "square.2.layers.3d.bottom.filled",       label: "Your document against a dark surface where there's no glare")
+            InfoRow(icon: "camera.metering.center.weighted.average", label: "The ID document is in focus",            showTopDivider: true)
+            InfoRow(icon: "person.text.rectangle",                  label: "All your details are visible",           showTopDivider: true)
+            InfoRow(icon: "camera",                                 label: "Make sure your back camera is clean",    showTopDivider: true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(

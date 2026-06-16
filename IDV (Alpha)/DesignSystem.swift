@@ -11,7 +11,7 @@ import SwiftUI
 extension Color {
 
     // Brand
-    static let idvBlue          = Color(hex: "005EB8")  // Primary / CTA
+    static let idvBlue          = Color(hex: "4831BD")  // Primary / CTA
     static let idvBluePressed   = Color(hex: "072D60")  // CTA pressed state
 
     // Text
@@ -19,8 +19,8 @@ extension Color {
     static let idvTextSecondary = Color(hex: "586174")  // Captions, sub-labels
 
     // Info badge
-    static let idvInfoBg        = Color(hex: "EAF6FF")  // Badge background
-    static let idvInfoBorder    = Color(hex: "B1D8FC")  // Badge border
+    static let idvInfoBg        = Color(hex: "EDEAFF")  // Badge background
+    static let idvInfoBorder    = Color(hex: "AFA3EA")  // Badge border
 
     // Step tracker
     static let idvInactive      = Color(hex: "C5CDD9")  // Inactive circle / dashed line
@@ -33,6 +33,7 @@ extension Color {
     static let idvCaptureGreen    = Color(hex: "94CF67")  // Cutout border when ID detected
     static let idvSuccessBg       = Color(hex: "EBFADE")  // Success notification background
     static let idvSuccessBorder   = Color(hex: "BBE59A")  // Success notification border
+
 }
 
 // MARK: - Hex helper (do not edit)
