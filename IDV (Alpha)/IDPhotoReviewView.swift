@@ -7,64 +7,44 @@ struct IDPhotoReviewView: View {
     let onRetake: () -> Void
 
     @State private var navigateToBackCapture = false
-    @State private var navigateToSelfie      = false
+    @State private var navigateToSelfie     = false
 
     var body: some View {
-        ZStack {
-            // Main review content
-            VStack(spacing: 0) {
-                topNavigation
+        VStack(spacing: 0) {
+            IDVTopNavigation(variant: .helpOnly())
 
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Is your ID photo clear and readable?")
-                            .font(.idvSemiBold(20))
-                            .foregroundColor(Color.idvTextPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 16)
+            // Title
+            Text("Is your ID photo clear and readable?")
+                .font(.idvSemiBold(20))
+                .foregroundColor(Color.idvTextPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .screenPadding()
+                .padding(.top, 16)
+                .padding(.bottom, 24)
 
-                        photoCard
-                            .padding(.top, 16)
+            // Photo + notification centred in remaining space
+            Spacer(minLength: 0)
 
-                        successNotification
-
-                        Spacer().frame(height: 0)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .screenPadding()
-                    .padding(.bottom, 16)
-                }
-
-                Spacer(minLength: 0)
-                buttonGroup
+            VStack(spacing: 16) {
+                photoCard
+                successNotification
             }
-            .background(Color.white)
-            .navigationBarHidden(true)
-            .ignoresSafeArea(edges: .bottom)
+            .screenPadding()
 
-            // SelfieReadyView slides in from the right like a navigation push
-            SelfieReadyView(onDismiss: { navigateToSelfie = false })
-                .offset(x: navigateToSelfie ? 0 : (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 430)
-                .animation(.easeInOut(duration: 0.32), value: navigateToSelfie)
+            Spacer(minLength: 0)
+
+            buttonGroup
         }
+        .frame(width: UIScreen.main.bounds.width)
+        .background(Color.white)
+        .ignoresSafeArea(edges: .bottom)
         .fullScreenCover(isPresented: $navigateToBackCapture) {
             IDCaptureView(side: .back)
         }
-    }
-
-    // MARK: Top Navigation
-
-    private var topNavigation: some View {
-        HStack {
-            Spacer()
-            Button(action: {}) {
-                Text("Help")
-                    .font(.idvSemiBold(14))
-                    .foregroundColor(Color.idvBlue)
-            }
-            .padding(.trailing, 20)
+        .fullScreenCover(isPresented: $navigateToSelfie) {
+            SelfieReadyView()
         }
-        .frame(height: 56)
     }
 
     // MARK: Photo Card
@@ -88,8 +68,7 @@ struct IDPhotoReviewView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 250)
+        .frame(width: UIScreen.main.bounds.width - 2 * Spacing.screenMargin, height: 250)
         .clipped()
         .cornerRadius(10)
     }
@@ -129,7 +108,7 @@ struct IDPhotoReviewView: View {
                 Text("Yes, the photo is clear")
                     .font(.idvSemiBold(14))
                     .frame(maxWidth: .infinity)
-                    .frame(height: 48)
+                    .frame(height: 50)
             }
             .buttonStyle(CTAButtonStyle())
 
@@ -138,7 +117,7 @@ struct IDPhotoReviewView: View {
                     .font(.idvSemiBold(14))
                     .foregroundColor(Color.idvBlue)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 48)
+                    .frame(height: 50)
                     .overlay(
                         RoundedRectangle(cornerRadius: 24)
                             .strokeBorder(Color.idvBorderSecondary, lineWidth: 1)

@@ -18,16 +18,7 @@ struct ReviewingPhotosView: View {
     // MARK: Top Navigation
 
     private var topNavigation: some View {
-        HStack {
-            Spacer()
-            Button(action: {}) {
-                Text("Help")
-                    .font(.idvSemiBold(14))
-                    .foregroundColor(Color.idvBlue)
-            }
-            .padding(.trailing, 20)
-        }
-        .frame(height: 56)
+        IDVTopNavigation(variant: .helpOnly())
     }
 
     // MARK: Centred Content

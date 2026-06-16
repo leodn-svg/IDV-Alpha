@@ -10,8 +10,10 @@ struct InfoRow: View {
     var body: some View {
         HStack(spacing: 16) {
             Image(systemName: icon)
+                .symbolRenderingMode(.monochrome)
                 .resizable()
                 .scaledToFit()
+                .symbolVariant(.none)
                 .foregroundColor(Color.idvBlue)
                 .frame(width: 24, height: 24)
             Text(label)
@@ -62,29 +64,7 @@ struct DrivingLicenseReadyView: View {
     // MARK: Navigation Bar
 
     private var topNavigation: some View {
-        HStack {
-            Button(action: { dismiss() }) {
-                navIconButton(systemName: "arrow.left")
-            }
-            Spacer()
-            Button(action: {}) {
-                navIconButton(systemName: "phone")
-            }
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 56)
-    }
-
-    private func navIconButton(systemName: String) -> some View {
-        ZStack {
-            Circle()
-                .fill(Color.white)
-                .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 1)
-            Image(systemName: systemName)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(Color.idvTextPrimary)
-        }
-        .frame(width: 42, height: 42)
+        IDVTopNavigation(onBack: { dismiss() })
     }
 
     // MARK: Illustration

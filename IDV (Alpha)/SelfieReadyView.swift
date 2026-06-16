@@ -38,32 +38,7 @@ struct SelfieReadyView: View {
     // MARK: Top Navigation
 
     private var topNavigation: some View {
-        HStack {
-            Button(action: { goBack() }) {
-                navIconButton(systemName: "arrow.left")
-            }
-            Spacer()
-            Button(action: {}) {
-                Text("Help")
-                    .font(.idvSemiBold(14))
-                    .foregroundColor(Color.idvBlue)
-            }
-        }
-        .padding(.leading, 12)
-        .padding(.trailing, 20)
-        .frame(height: 56)
-    }
-
-    private func navIconButton(systemName: String) -> some View {
-        ZStack {
-            Circle()
-                .fill(Color.white)
-                .shadow(color: Color.black.opacity(0.06), radius: 4, x: 0, y: 1)
-            Image(systemName: systemName)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(Color.idvTextPrimary)
-        }
-        .frame(width: 42, height: 42)
+        IDVTopNavigation(onBack: { goBack() })
     }
 
     // MARK: Illustration
@@ -98,8 +73,9 @@ struct SelfieReadyView: View {
 
     private var infoRowsCard: some View {
         VStack(spacing: 0) {
-            InfoRow(icon: "icon-light", label: "You're in a well lit area – we need to clearly see your face")
-            InfoRow(icon: "icon-face",  label: "Your face has nothing covering it – reading glasses are fine", showTopDivider: true)
+            InfoRow(icon: "lightbulb.max", label: "You're in a well lit area – we need to clearly see your face")
+            InfoRow(icon: "face.smiling",  label: "Your face has nothing covering it – reading glasses are fine", showTopDivider: true)
+            InfoRow(icon: "camera",        label: "Make sure your front camera is clean",                         showTopDivider: true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
@@ -132,8 +108,7 @@ struct SelfieReadyView: View {
 
     private var infoNotification: some View {
         HStack(spacing: 8) {
-            Image("icon-info-fill")
-                .renderingMode(.template)
+            Image(systemName: "info.circle.fill")
                 .resizable()
                 .scaledToFit()
                 .foregroundColor(Color.idvBlue)
