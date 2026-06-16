@@ -21,8 +21,7 @@ struct IDOptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 16) {
-                Image(icon)
-                    .renderingMode(.template)
+                Image(systemName: icon)
                     .resizable()
                     .scaledToFit()
                     .foregroundColor(Color.idvBlue)
@@ -124,9 +123,9 @@ struct IDSelectView: View {
 
     private var optionsList: some View {
         VStack(spacing: 0) {
-            IDOptionRow(icon: "icon-passport",        label: "Passport")
-            IDOptionRow(icon: "icon-driving-license", label: "UK driving license", showTopDivider: true, action: { navigateToDrivingLicense = true })
-            IDOptionRow(icon: "icon-driving-license", label: "EU national ID",     showTopDivider: true)
+            IDOptionRow(icon: "magazine.fill",      label: "Passport")
+            IDOptionRow(icon: "person.text.rectangle", label: "UK driving license", showTopDivider: true, action: { navigateToDrivingLicense = true })
+            IDOptionRow(icon: "person.text.rectangle", label: "EU national ID",     showTopDivider: true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(

@@ -9,8 +9,7 @@ struct InfoRow: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            Image(icon)
-                .renderingMode(.template)
+            Image(systemName: icon)
                 .resizable()
                 .scaledToFit()
                 .foregroundColor(Color.idvBlue)
@@ -119,9 +118,10 @@ struct DrivingLicenseReadyView: View {
 
     private var infoList: some View {
         VStack(spacing: 0) {
-            InfoRow(icon: "icon-dark-surface", label: "Your document against a dark surface where there's no glare")
-            InfoRow(icon: "icon-focus",        label: "The ID document is in focus",    showTopDivider: true)
-            InfoRow(icon: "icon-id-card",      label: "All your details are visible",   showTopDivider: true)
+            InfoRow(icon: "square.2.layers.3d.bottom.filled",       label: "Your document against a dark surface where there's no glare")
+            InfoRow(icon: "camera.metering.center.weighted.average", label: "The ID document is in focus",            showTopDivider: true)
+            InfoRow(icon: "person.text.rectangle",                  label: "All your details are visible",           showTopDivider: true)
+            InfoRow(icon: "camera",                                 label: "Make sure your back camera is clean",    showTopDivider: true)
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(
